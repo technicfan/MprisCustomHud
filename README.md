@@ -105,7 +105,6 @@ See [https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata](https:
 - `double volume` - the volume the music is playing at (usually between 0 and 1)
 - `Metadata metadata` - metadata
 - `long progress()` - returns the current progress (in ms)
-- `boolean isEmpty()` - wether the current track is real or a placeholder
 
 **Metadata**:
 
