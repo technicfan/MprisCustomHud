@@ -1,13 +1,14 @@
 package io.github.technicfan.mpriscustomhud.mod_support;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
 import net.fabricmc.loader.api.FabricLoader;
-import io.github.technicfan.mpriscustomhud.MprisCustomHud;
-import io.github.technicfan.mpriscustomhud.PlayerInfo;
+import io.github.technicfan.mpriscustomhud.mpris.PlayerInfo;
+import io.github.technicfan.mpriscustomhud.mpris.PlayerManager;
 
 public class ModSupport {
     protected static HashMap<String, Function<PlayerInfo, String>> strings = new HashMap<>();
@@ -48,12 +49,13 @@ public class ModSupport {
         times.put("progress", p -> p.progress());
         times.put("duration", p -> p.metadata.duration);
         times.put("data_age", p -> p.isEmpty() ? 0 : p.metadata.data_age());
-        lists.put("mpris_artists", () -> MprisCustomHud.getCurrentPlayerInfo().metadata.artists);
-        lists.put("mpris_album_artists", () -> MprisCustomHud.getCurrentPlayerInfo().metadata.album_artists);
-        lists.put("mpris_comments", () -> MprisCustomHud.getCurrentPlayerInfo().metadata.comments);
-        lists.put("mpris_composers", () -> MprisCustomHud.getCurrentPlayerInfo().metadata.composers);
-        lists.put("mpris_genres", () -> MprisCustomHud.getCurrentPlayerInfo().metadata.genres);
-        lists.put("mpris_lyricists", () -> MprisCustomHud.getCurrentPlayerInfo().metadata.lyricists);
+        lists.put("mpris_artists", () -> PlayerManager.getCurrentPlayerInfo().metadata.artists);
+        lists.put("mpris_album_artists",
+                () -> PlayerManager.getCurrentPlayerInfo().metadata.album_artists);
+        lists.put("mpris_comments", () -> PlayerManager.getCurrentPlayerInfo().metadata.comments);
+        lists.put("mpris_composers", () -> PlayerManager.getCurrentPlayerInfo().metadata.composers);
+        lists.put("mpris_genres", () -> PlayerManager.getCurrentPlayerInfo().metadata.genres);
+        lists.put("mpris_lyricists", () -> PlayerManager.getCurrentPlayerInfo().metadata.lyricists);
     }
 
     protected static Function<PlayerInfo, String> nullIfEmpty(Function<PlayerInfo, String> s) {
@@ -63,13 +65,21 @@ public class ModSupport {
         };
     }
 
-    public static void register() {
+    public static List<String> register() {
+        List<String> messages = new ArrayList<>();
         init();
         if (FabricLoader.getInstance().getModContainer("custom_hud").isPresent()) {
-            CustomHudSupport.register();
+            String msg = CustomHudSupport.register();
+            if (msg != null) {
+                messages.add(msg);
+            }
         }
         if (FabricLoader.getInstance().getModContainer("hudder").isPresent()) {
-            HudderSupport.register();
+            String msg = HudderSupport.register();
+            if (msg != null) {
+                messages.add(msg);
+            }
         }
+        return messages;
     }
 }

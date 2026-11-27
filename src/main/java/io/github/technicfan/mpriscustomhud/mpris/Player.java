@@ -1,4 +1,4 @@
-package io.github.technicfan.mpriscustomhud;
+package io.github.technicfan.mpriscustomhud.mpris;
 
 import org.freedesktop.dbus.annotations.DBusInterfaceName;
 import org.freedesktop.dbus.exceptions.DBusException;

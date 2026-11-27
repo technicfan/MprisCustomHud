@@ -1,4 +1,4 @@
-package io.github.technicfan.mpriscustomhud;
+package io.github.technicfan.mpriscustomhud.config;
 
 public class Config {
     public final String preferred;

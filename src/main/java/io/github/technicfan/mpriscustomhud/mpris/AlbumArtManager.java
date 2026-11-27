@@ -1,4 +1,4 @@
-package io.github.technicfan.mpriscustomhud;
+package io.github.technicfan.mpriscustomhud.mpris;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -13,30 +13,43 @@ import javax.imageio.ImageIO;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import io.github.technicfan.mpriscustomhud.PlayerInfo.AlbumArt;
 
 public class AlbumArtManager {
     private static Minecraft minecraft;
+    private static String MOD_ID;
     private static HashSet<ResourceLocation> toRemove = new HashSet<>();
 
-    protected static void init(Minecraft client) {
-        minecraft = client;
+    public static void init(Minecraft minecraft, String modId) {
+        AlbumArtManager.minecraft = minecraft;
+        MOD_ID = modId;
+        AlbumArt.EMPTY = new AlbumArt(
+            ResourceLocation.fromNamespaceAndPath(MOD_ID,
+            "textures/missing.png"), 0, 256, 256);
+
+        // this is to prevent theoretical missing texture that could
+        // show up in hud if an album art would be unloaded in the middle of a tick
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            AlbumArtManager.release(client.getTextureManager());
+        });
     }
 
     protected static PlayerInfo loadAlbumArt(PlayerInfo player) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(MprisCustomHud.MOD_ID, player.busname.substring(23));
+        ResourceLocation id = ResourceLocation
+                .fromNamespaceAndPath(MOD_ID, player.busname.substring(23));
         if (!player.metadata.art_url.isEmpty()) {
             try {
                 BufferedImage data = ImageIO.read(URI.create(player.metadata.art_url).toURL());
                 if (data != null) {
                     ByteArrayOutputStream output = new ByteArrayOutputStream();
                     ImageIO.write(data, "PNG", output);
-                    NativeImage image = NativeImage.read(new ByteArrayInputStream(output.toByteArray()));
+                    NativeImage image = NativeImage
+                            .read(new ByteArrayInputStream(output.toByteArray()));
                     minecraft.executeBlocking(() -> {
                         minecraft.getTextureManager().register(id, new DynamicTexture(
                             //? if >=1.21.2 {
@@ -45,7 +58,8 @@ public class AlbumArtManager {
                         image));
                     });
                     toRemove.remove(id);
-                    return player.update(new AlbumArt(id, dominantColor(image), image.getWidth(), image.getHeight()));
+                    return player.update(new AlbumArt(id,
+                            dominantColor(image), image.getWidth(), image.getHeight()));
                 }
             } catch (IOException e) {}
         }

@@ -29,8 +29,8 @@ import io.github.ngspace.hudder.data_management.api.VariableTypes;
 //?}
 //?}
 
-import io.github.technicfan.mpriscustomhud.MprisCustomHud;
-import io.github.technicfan.mpriscustomhud.PlayerInfo.AlbumArt;
+import io.github.technicfan.mpriscustomhud.mpris.PlayerManager;
+import io.github.technicfan.mpriscustomhud.mpris.AlbumArt;
 //?}
 
 public class HudderSupport {
@@ -52,10 +52,22 @@ public class HudderSupport {
     private static <T> void registerVariable(DataVariable<T> variable, int type, String name) {
         //? if >26.1 {
         /*switch (type) {
-            case 0: DataVariableRegistry.registerStringVariable((DataVariable<String>) variable, name); break;
-            case 1: DataVariableRegistry.registerBooleanVariable((DataVariable<Boolean>) variable, name); break;
-            case 2: DataVariableRegistry.registerNumberVariable((DataVariable<Number>) variable, name); break;
-            case 3: DataVariableRegistry.registerObjectVariable((DataVariable<Object>) variable, name);
+            case 0: {
+                DataVariableRegistry.registerStringVariable((DataVariable<String>) variable, name);
+                break;
+            }
+            case 1: {
+                DataVariableRegistry
+                        .registerBooleanVariable((DataVariable<Boolean>) variable, name);
+                break;
+            }
+            case 2: {
+                DataVariableRegistry.registerNumberVariable((DataVariable<Number>) variable, name);
+                break;
+            }
+            case 3: {
+                DataVariableRegistry.registerObjectVariable((DataVariable<Object>) variable, name);
+            }
         }*/
         //?} else if >=1.21.9 {
         DataVariableRegistry.registerVariable(variable, types[type], name);
@@ -65,26 +77,28 @@ public class HudderSupport {
     }
     //?}
 
-    public static void register() {
+    public static String register() {
         //? if >=1.21.1 {
         registerVariable(k -> true, 1, "has_mpris");
-        registerVariable(k -> MprisCustomHud.getCurrentPlayerInfo().isEmpty() ? null : MprisCustomHud.getCurrentPlayerInfo(), 3, "mpris_player");
-        registerVariable(k -> MprisCustomHud.getPlayers(), 3, "mpris_players");
+        registerVariable(k -> PlayerManager.getCurrentPlayerInfo().isEmpty()
+                ? null : PlayerManager.getCurrentPlayerInfo(), 3, "mpris_player");
+        registerVariable(k -> PlayerManager.getPlayers(), 3, "mpris_players");
 
         ModSupport.strings.forEach((v, f) -> {
-            registerVariable(k -> ModSupport.nullIfEmpty(f).apply(MprisCustomHud.getCurrentPlayerInfo()), 0, "mpris_" + v);
+            registerVariable(k -> ModSupport.nullIfEmpty(f)
+                    .apply(PlayerManager.getCurrentPlayerInfo()), 0, "mpris_" + v);
         });
 
         ModSupport.bools.forEach((v, f) -> {
-            registerVariable(k -> f.apply(MprisCustomHud.getCurrentPlayerInfo()), 1, "mpris_" + v);
+            registerVariable(k -> f.apply(PlayerManager.getCurrentPlayerInfo()), 1, "mpris_" + v);
         });
 
         ModSupport.numbers.forEach((v, f) -> {
-            registerVariable(k -> f.apply(MprisCustomHud.getCurrentPlayerInfo()), 2, "mpris_" + v);
+            registerVariable(k -> f.apply(PlayerManager.getCurrentPlayerInfo()), 2, "mpris_" + v);
         });
 
         ModSupport.times.forEach((v, f) -> {
-            registerVariable(k -> f.apply(MprisCustomHud.getCurrentPlayerInfo()), 2, "mpris_" + v);
+            registerVariable(k -> f.apply(PlayerManager.getCurrentPlayerInfo()), 2, "mpris_" + v);
         });
 
         ModSupport.lists.forEach((v, f) -> {
@@ -101,14 +115,18 @@ public class HudderSupport {
             if (id instanceof AlbumArt art) {
                 albumArt = art;
             } else if (id instanceof String name) {
-                albumArt = MprisCustomHud.getPlayerInfoOrEmpty(name).metadata.album_art;
+                albumArt = PlayerManager.getPlayerInfoOrEmpty(name).metadata.album_art;
             } else {
                 //? if <26.2 {
-                throw new IllegalArgumentException("First argument has to be either String or AlbumArt");
-                //?} else
-                /*throw new dev.ngspace.hudder.exceptions.ExecutionException("First argument has to be either String or AlbumArt", pos);*/
+                throw new IllegalArgumentException(
+                        "First argument has to be either String or AlbumArt");
+                //?} else {
+                /*throw new dev.ngspace.hudder.exceptions.ExecutionException(
+                          "First argument has to be either String or AlbumArt", pos);*/
+                //?}
             }
-            ui.addUIElement(new AlbumArtElement(albumArt, args[1].asInt(), args[2].asInt(), args[3].asInt(), args[4].asInt()));
+            ui.addUIElement(new AlbumArtElement(albumArt, args[1].asInt(),
+                    args[2].asInt(), args[3].asInt(), args[4].asInt()));
         }, "mpris_album_art");
 
         FunctionAndConsumerAPI.getInstance()
@@ -116,10 +134,12 @@ public class HudderSupport {
             .registerFunction((ui, c, args) -> { 
             //?} else
             /*.registerPositionedFunction((ui, c, pos, conf, args) -> {*/
-            return MprisCustomHud.getPlayerInfo(args[0].asString());
+            return PlayerManager.getPlayerInfo(args[0].asString());
         }, "mpris_player");
 
-        MprisCustomHud.log("Registered Hudder variables and functions");
+        return "Registered Hudder variables and functions";
+        //?} else {
+        /* return null; */
         //?}
     }
 
@@ -151,11 +171,14 @@ public class HudderSupport {
         }
 
         @Override
-        public void renderElement(GuiGraphics context, HudderRenderer renderer, DeltaTracker delta) {
+        public void renderElement(GuiGraphics context,
+                HudderRenderer renderer, DeltaTracker delta) {
             //? if >=1.21.6 {
-            context.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, width, height, width, height);
+            context.blit(RenderPipelines.GUI_TEXTURED,
+                    id, x, y, 0, 0, width, height, width, height);
             //?} else if >=1.21.2 {
-            /*context.blit(net.minecraft.client.renderer.RenderType::guiTexturedOverlay, id, x, y, 0, 0, width, height, width, height);*/
+            /*context.blit(net.minecraft.client.renderer.RenderType::guiTexturedOverlay,
+                   id, x, y, 0, 0, width, height, width, height);*/
             //?} else
             /*context.blit(id, x, y, 0, 0, width, height, width, height);*/
         }

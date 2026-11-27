@@ -20,23 +20,30 @@ import net.minecraft.client.renderer.RenderPipelines;
 //?}
 import net.minecraft.resources.ResourceLocation;
 
-import io.github.technicfan.mpriscustomhud.PlayerInfo.AlbumArt;
+import io.github.technicfan.mpriscustomhud.mpris.AlbumArt;
 //?}
-import io.github.technicfan.mpriscustomhud.MprisCustomHud;
-import io.github.technicfan.mpriscustomhud.PlayerInfo;
+import io.github.technicfan.mpriscustomhud.mpris.PlayerManager;
+import io.github.technicfan.mpriscustomhud.mpris.PlayerInfo;
 
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class CustomHudSupport {
     //? if <=1.21.11 {
     private static HudElement format(Supplier sup, Function<PlayerInfo, Number> s, Flags f) {
         if (f.formatted) {
-            return new Str<PlayerInfo>(sup, p -> MprisCustomHud.formatMicro(s.apply(p)));
+            return new Str<PlayerInfo>(sup, p -> formatMicro(s.apply(p)));
         } else {
             return new Num(sup, s, f);
         }
     }
 
-    private static HudElement getPlayerAttribute(UUID pid, Supplier<PlayerInfo> sup, String name, Flags flags) {
+    private static String formatMicro(Number ms) {
+        long sec = ms.longValue() / 1000;
+        return String.format("%s%02d:%02d", sec / 3600 > 0
+                ? String.format("%02d:", sec / 3600) : "", sec / 60 % 60, sec % 60);
+    }
+
+    private static HudElement getPlayerAttribute(UUID pid,
+            Supplier<PlayerInfo> sup, String name, Flags flags) {
         if (name != null) {
             if (name.equals("album_art")) return new AlbumArtElement(pid, sup, flags);
             if (ModSupport.times.containsKey(name)) {
@@ -46,25 +53,30 @@ public class CustomHudSupport {
             } else if (ModSupport.numbers.containsKey(name)) {
                 return new Num(sup, ModSupport.numbers.get(name), flags);
             } else if (ModSupport.strings.containsKey(name)) {
-                return Flags.wrap(new Str(sup, ModSupport.nullIfEmpty(ModSupport.strings.get(name))), flags);
+                return Flags.wrap(new Str(sup,
+                        ModSupport.nullIfEmpty(ModSupport.strings.get(name))), flags);
             }
         }
         return null;
     }
     //?}
 
-    public static void register() {
+    public static String register() {
         //? if <=1.21.11 {
-        CustomHudRegistry.registerList("mpris_players", "p", MprisCustomHud::getPlayers, (pid, sup, name, flags, context) -> getPlayerAttribute(pid, sup, name, flags));
+        CustomHudRegistry.registerList("mpris_players", "p", PlayerManager::getPlayers,
+                (pid, sup, name, flags, context) -> getPlayerAttribute(pid, sup, name, flags));
         CustomHudRegistry.registerParser("mpris_player", (v, c) -> {
             String[] parts = v.split(" ")[0].split(":");
             if (!parts[0].startsWith("mpris_players") && parts[0].startsWith("mpris_")) {
                 parts[0] = parts[0].substring(6);
                 Flags f = Flags.parse(c.profile().name, c.line(), v.split(" "));
                 if (parts.length <= 2 || !parts[0].equals("player")) {
-                    return getPlayerAttribute(null, MprisCustomHud::getCurrentPlayerInfo, parts.length == 2 ? parts[1] : parts[0].equals("player") ? null : parts[0], f);
+                    return getPlayerAttribute(null, PlayerManager::getCurrentPlayerInfo,
+                            parts.length == 2 ? parts[1] : parts[0].equals("player")
+                            ? null : parts[0], f);
                 } else {
-                    return getPlayerAttribute(null, () -> MprisCustomHud.getPlayerInfoOrEmpty(parts[1]), parts[2], f);
+                    return getPlayerAttribute(null,
+                            () -> PlayerManager.getPlayerInfoOrEmpty(parts[1]), parts[2], f);
                 }
             } else {
                 return null;
@@ -72,10 +84,13 @@ public class CustomHudSupport {
         });
 
         ModSupport.lists.forEach((v, f) -> {
-            CustomHudRegistry.registerList(v, v.substring(7, 10), () -> f.get(), (pid, sup, name, flags, context) -> Flags.wrap(new Str(sup, s -> s), flags));
+            CustomHudRegistry.registerList(v, v.substring(7, 10), () -> f.get(),
+                    (pid, sup, name, flags, context) -> Flags.wrap(new Str(sup, s -> s), flags));
         });
 
-        MprisCustomHud.log("Registered CustomHud variables");
+        return "Registered CustomHud variables";
+        //?} else {
+        /* return null; */
         //?}
     }
 
@@ -95,12 +110,15 @@ public class CustomHudSupport {
 
         @Override
         public void render(GuiGraphics context, RenderPiece piece) {
-            AlbumArt albumArt = piece.value != null ? ((PlayerInfo) piece.value).metadata.album_art : sup.get() != null ? sup.get().metadata.album_art : null;
+            AlbumArt albumArt = piece.value != null
+                    ? ((PlayerInfo) piece.value).metadata.album_art : sup.get() != null
+                    ? sup.get().metadata.album_art : null;
             if (albumArt == null) {
                 return;
             }
             ResourceLocation id = albumArt.getId();
-            int height = formatted ? (int) (drawWidth * albumArt.getHeight() / albumArt.getWidth()) : drawWidth;
+            int height = formatted
+                    ? (int) (drawWidth * albumArt.getHeight() / albumArt.getWidth()) : drawWidth;
             float y = piece.y;
             if (!referenceCorner)
                 y -= (drawWidth-9)/2;
@@ -109,7 +127,8 @@ public class CustomHudSupport {
             context.pose().pushMatrix();
             rotate(context.pose(), drawWidth, height);
             context.pose().translate(piece.x + shiftX + 0.6f, y + shiftY - 1);
-            context.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0, 0, drawWidth, height, drawWidth, height);
+            context.blit(RenderPipelines.GUI_TEXTURED,
+                    id, 0, 0, 0, 0, drawWidth, height, drawWidth, height);
             context.pose().popMatrix();
             //?} else {
             /*com.mojang.blaze3d.vertex.PoseStack matrices = context.pose();
@@ -117,7 +136,8 @@ public class CustomHudSupport {
             matrices.translate(piece.x + shiftX + 0.6f, y + shiftY - 1, 0);
             rotate(matrices, drawWidth, height);
             //? if >=1.21.2 {
-            context.blit(net.minecraft.client.renderer.RenderType::guiTexturedOverlay, id, 0, 0, 0, 0, drawWidth, height, drawWidth, height);
+            context.blit(net.minecraft.client.renderer.RenderType::guiTexturedOverlay,
+                    id, 0, 0, 0, 0, drawWidth, height, drawWidth, height);
             //?} else
             context.blit(id, 0, 0, 0, 0, drawWidth, height, drawWidth, height);
             matrices.popPose();*/
