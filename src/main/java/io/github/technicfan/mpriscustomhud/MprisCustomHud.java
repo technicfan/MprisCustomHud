@@ -2,13 +2,13 @@ package io.github.technicfan.mpriscustomhud;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
+import org.freedesktop.dbus.exceptions.DBusException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,7 +17,6 @@ import com.google.gson.GsonBuilder;
 
 import io.github.technicfan.mpriscustomhud.config.Config;
 import io.github.technicfan.mpriscustomhud.mod_support.ModSupport;
-import io.github.technicfan.mpriscustomhud.mpris.AlbumArtManager;
 import io.github.technicfan.mpriscustomhud.mpris.ConnectionManager;
 import io.github.technicfan.mpriscustomhud.mpris.PlayerManager;
 
@@ -33,14 +32,16 @@ public class MprisCustomHud implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        loadConfig();
-        AlbumArtManager.init(Minecraft.getInstance(), MOD_ID);
+        if (!ConnectionManager.getInstance().isConnected()) {
+            warn("Could not connect to DBus");
+            return;
+        }
 
+        loadConfig();
         try {
-            ConnectionManager.init();
             PlayerManager.init(CONFIG);
-        } catch (Exception e) {
-            error(e.toString(), e.fillInStackTrace());
+        } catch (DBusException e) {
+            error("Could not add signal handlers", e);
             return;
         }
 

@@ -21,27 +21,32 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public class AlbumArtManager {
-    private static Minecraft minecraft;
-    private static String MOD_ID;
-    private static HashSet<ResourceLocation> toRemove = new HashSet<>();
+    private final Minecraft minecraft;
+    private final HashSet<ResourceLocation> toRemove = new HashSet<>();
 
-    public static void init(Minecraft minecraft, String modId) {
-        AlbumArtManager.minecraft = minecraft;
-        MOD_ID = modId;
-        AlbumArt.EMPTY = new AlbumArt(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID,
-            "textures/missing.png"), 0, 256, 256);
+    private static AlbumArtManager instance = null;
+
+    protected static AlbumArtManager getInstance() {
+        if (instance != null) {
+            return instance;
+        }
+        instance = new AlbumArtManager(Minecraft.getInstance());
+        return instance;
+    }
+
+    private AlbumArtManager(Minecraft minecraft) {
+        this.minecraft = minecraft;
 
         // this is to prevent theoretical missing texture that could
         // show up in hud if an album art would be unloaded in the middle of a tick
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
-            AlbumArtManager.release(client.getTextureManager());
+            release(client.getTextureManager());
         });
     }
 
-    protected static PlayerInfo loadAlbumArt(PlayerInfo player) {
+    protected PlayerInfo loadAlbumArt(PlayerInfo player) {
         ResourceLocation id = ResourceLocation
-                .fromNamespaceAndPath(MOD_ID, player.busname.substring(23));
+                .fromNamespaceAndPath("MOD_ID", player.busname.substring(23));
         if (!player.metadata.art_url.isEmpty()) {
             try {
                 BufferedImage data = ImageIO.read(URI.create(player.metadata.art_url).toURL());
@@ -67,13 +72,13 @@ public class AlbumArtManager {
         return player.update(AlbumArt.EMPTY);
     }
 
-    protected static void remove(AlbumArt albumArt) {
+    protected void remove(AlbumArt albumArt) {
         if (albumArt.exists()) {
             toRemove.add(albumArt.getId());
         }
     }
 
-    protected static void release(TextureManager manager) {
+    protected void release(TextureManager manager) {
         toRemove.forEach(id -> {
             manager.release(id);
         });

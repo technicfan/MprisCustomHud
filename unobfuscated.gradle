@@ -37,6 +37,7 @@ stonecutter {
        replace "keybinding.v1", "keymapping.v1"
        replace "ClientCommandManager", "ClientCommands"
        replace "GuiGraphics", "GuiGraphicsExtractor"
+       replace "\"MOD_ID\"", "\"${project.archives_base_name}\""
     }
     replacements.string(current.parsed.matches(">26.2")) {
       replace "KEYSYM", "KEYBOARD"

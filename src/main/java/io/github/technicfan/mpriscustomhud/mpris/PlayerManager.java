@@ -27,15 +27,15 @@ public class PlayerManager {
         loadPlayers(players);
         // listen for name owner changes to reset the values in case the player
         // terminates
-        ConnectionManager.addSigHandler(NameOwnerChanged.class, new NameOwnerChangedHandler());
+        ConnectionManager.getInstance().addSigHandler(NameOwnerChanged.class, new NameOwnerChangedHandler());
         // listen for music Properties changess (like metadata, shuffle status, ...)
-        ConnectionManager.addSigHandler(PropertiesChanged.class, new PropChangedHandler());
+        ConnectionManager.getInstance().addSigHandler(PropertiesChanged.class, new PropChangedHandler());
         // listen for progress jumps
-        ConnectionManager.addSigHandler(Player.Seeked.class, new SeekedHandler());
+        ConnectionManager.getInstance().addSigHandler(Player.Seeked.class, new SeekedHandler());
     }
 
     private static void loadPlayers(ConcurrentHashMap<String, PlayerInfo> players) {
-        for (String name : ConnectionManager.names()) {
+        for (String name : ConnectionManager.getInstance().names()) {
             if (name.startsWith(busPrefix)) {
                 PlayerInfo player = PlayerInfo.of(name, true);
                 if (name.equals(CONFIG.preferred)
@@ -44,7 +44,7 @@ public class PlayerManager {
                 }
                 players.put(name, player);
                 CompletableFuture.runAsync(() -> {
-                    PlayerInfo updatedPlayer = AlbumArtManager.loadAlbumArt(player);
+                    PlayerInfo updatedPlayer = AlbumArtManager.getInstance().loadAlbumArt(player);
                     players.put(name, updatedPlayer);
                     if (player == currentPlayerInfo) {
                         currentPlayerInfo = updatedPlayer;
@@ -135,7 +135,7 @@ public class PlayerManager {
         public void handle(DBus.NameOwnerChanged signal) {
             if (signal.newOwner.isEmpty() && !signal.oldOwner.isEmpty()
                     && players.containsKey(signal.name)) {
-                AlbumArtManager.remove(players.remove(signal.name).metadata.album_art);
+                AlbumArtManager.getInstance().remove(players.remove(signal.name).metadata.album_art);
                 if (signal.name.equals(currentPlayerInfo.busname)) {
                     if (!CONFIG.onlyPreferred) {
                         if (players.containsKey(CONFIG.preferred)) {
@@ -166,7 +166,7 @@ public class PlayerManager {
             for (String busName : players.keySet()) {
                 // check if signal came from the current player
                 try {
-                    if (ConnectionManager.owner(busName).equals(signal.getSource())) {
+                    if (ConnectionManager.getInstance().owner(busName).equals(signal.getSource())) {
                         PlayerInfo player = players.get(busName).seeked(signal);
                         players.put(busName, player);
                         if (busName.equals(currentPlayerInfo.busname)) {
@@ -186,7 +186,7 @@ public class PlayerManager {
             for (String busName : players.keySet()) {
                 // check if signal came from the current player
                 try {
-                    if (ConnectionManager.owner(busName).equals(signal.getSource())) {
+                    if (ConnectionManager.getInstance().owner(busName).equals(signal.getSource())) {
                         PlayerInfo player = players.get(busName);
                         String art_url = player.metadata.art_url;
                         String trackid = player.metadata.trackid;
@@ -197,7 +197,7 @@ public class PlayerManager {
                         }
                         if (!player.metadata.trackid.equals(trackid)
                                 || !player.metadata.art_url.equals(art_url)) {
-                            player = AlbumArtManager.loadAlbumArt(player);
+                            player = AlbumArtManager.getInstance().loadAlbumArt(player);
                             if (players.containsKey(busName)) {
                                 if (players.put(busName, player) == currentPlayerInfo) {
                                     currentPlayerInfo = player;

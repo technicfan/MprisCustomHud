@@ -85,7 +85,7 @@ public class PlayerInfo {
     protected static PlayerInfo of(String busname, boolean existing) {
         Player player;
         try {
-            player = ConnectionManager
+            player = ConnectionManager.getInstance()
                     .get(busname, "/org/mpris/MediaPlayer2", Player.class);
         } catch (DBusException e) {
             player = null;
@@ -188,8 +188,8 @@ public class PlayerInfo {
 
     private PlayerInfo refresh() {
         try {
-            if (Arrays.asList(ConnectionManager.names()).contains(busname)) {
-                Properties properties = ConnectionManager
+            if (Arrays.asList(ConnectionManager.getInstance().names()).contains(busname)) {
+                Properties properties = ConnectionManager.getInstance()
                         .get(busname, "/org/mpris/MediaPlayer2", Properties.class);
                 Map<String, Variant<?>> data = properties
                         .GetAll("org.mpris.MediaPlayer2.Player");

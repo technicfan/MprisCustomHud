@@ -3,7 +3,9 @@ package io.github.technicfan.mpriscustomhud.mpris;
 import net.minecraft.resources.ResourceLocation;
 
 public class AlbumArt {
-    public static AlbumArt EMPTY;
+    public static final AlbumArt EMPTY = new AlbumArt(
+            ResourceLocation.fromNamespaceAndPath("MOD_ID",
+            "textures/missing.png"), 0, 256, 256);
     private final ResourceLocation id;
     public final int width;
     public final int height;
