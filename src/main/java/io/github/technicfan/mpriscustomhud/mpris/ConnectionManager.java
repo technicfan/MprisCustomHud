@@ -14,22 +14,13 @@ import org.freedesktop.dbus.messages.DBusSignal;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 
 public class ConnectionManager {
-    private final DBus dbus;
-    private final DBusConnection conn;
+    private DBus dbus;
+    private DBusConnection conn;
     private final List<AutoCloseable> sigHandlers = new ArrayList<>();
 
     private static ConnectionManager instance = null;
 
     private ConnectionManager() {
-        DBusConnection conn = null;
-        DBus dbus = null;
-        try {
-            conn = DBusConnectionBuilder.forSessionBus().build();
-            dbus = conn.getRemoteObject("org.freedesktop.DBus", "/", DBus.class);
-        } catch (DBusException e) {}
-        this.conn = conn;
-        this.dbus = dbus;
-
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             try {
                 close();
@@ -38,12 +29,15 @@ public class ConnectionManager {
     }
 
     public static ConnectionManager getInstance() {
-        if (instance != null) return instance;
-        ConnectionManager newInstance = new ConnectionManager();
-        if (newInstance.conn != null && newInstance.dbus != null) {
-            instance = newInstance;
+        if (instance == null) {
+            instance = new ConnectionManager();
         }
-        return newInstance;
+        return instance;
+    }
+
+    public void connect() throws DBusException {
+        conn = DBusConnectionBuilder.forSessionBus().build();
+        dbus = conn.getRemoteObject("org.freedesktop.DBus", "/", DBus.class);
     }
 
     public boolean isConnected() {
@@ -83,6 +77,6 @@ public class ConnectionManager {
         for (AutoCloseable sigHandler : sigHandlers) {
             sigHandler.close();
         }
-        conn.close();
+        if (conn != null) conn.close();
     }
 }

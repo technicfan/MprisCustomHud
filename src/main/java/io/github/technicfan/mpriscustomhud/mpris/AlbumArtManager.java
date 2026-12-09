@@ -16,8 +16,11 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//? if >=26.4
+/*import net.minecraft.client.renderer.texture.ExternalTextureProvider;*/
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+//? if <26.4
 import net.minecraft.util.Mth;
 
 public class AlbumArtManager {
@@ -56,11 +59,18 @@ public class AlbumArtManager {
                     NativeImage image = NativeImage
                             .read(new ByteArrayInputStream(output.toByteArray()));
                     minecraft.executeBlocking(() -> {
-                        minecraft.getTextureManager().register(id, new DynamicTexture(
-                            //? if >=1.21.2 {
-                            id::getPath,
-                            //?}
-                        image));
+                        //? if <=26.3 {
+                        minecraft.getTextureManager()
+                                .register(id, new DynamicTexture(
+                                //? if >=1.21.2 {
+                                id::getPath,
+                                //?}
+                                image));
+                        //?} else {
+                        /*minecraft.getTextureManager()
+                                .registerProvider(id, new ExternalTextureProvider(
+                                TextureResources.from2dImage(id::getPath, image)));*/
+                        //?}
                     });
                     toRemove.remove(id);
                     return player.update(new AlbumArt(id,

@@ -32,16 +32,12 @@ public class MprisCustomHud implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        if (!ConnectionManager.getInstance().isConnected()) {
-            warn("Could not connect to DBus");
-            return;
-        }
-
         loadConfig();
         try {
+            ConnectionManager.getInstance().connect();
             PlayerManager.init(CONFIG);
         } catch (DBusException e) {
-            error("Could not add signal handlers", e);
+            error("Could set up DBus connection", e);
             return;
         }
 

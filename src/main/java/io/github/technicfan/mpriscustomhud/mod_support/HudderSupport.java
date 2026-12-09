@@ -3,9 +3,11 @@ package io.github.technicfan.mpriscustomhud.mod_support;
 //? if >=1.21.1 {
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
-//? if >=1.21.2 {
+//? if >=1.21.2 <=26.3 {
 import net.minecraft.client.renderer.RenderPipelines;
 //?}
+//? if >26.3
+/*import net.minecraft.client.gui.GuiPipeline;*/
 import net.minecraft.resources.ResourceLocation;
 //? if >=1.21.11 {
 /*

@@ -40,7 +40,12 @@ stonecutter {
        replace "\"MOD_ID\"", "\"${project.archives_base_name}\""
     }
     replacements.string(current.parsed.matches(">26.2")) {
-      replace "KEYSYM", "KEYBOARD"
+       replace "KEYSYM", "KEYBOARD"
+    }
+    replacements.string(current.parsed.matches(">26.3")) {
+       replace "Mth.clamp", "Math.clamp"
+       replace "RenderPipelines.GUI_", "GuiPipeline."
+       replace "DynamicTexture", "TextureResources"
     }
 }
 
