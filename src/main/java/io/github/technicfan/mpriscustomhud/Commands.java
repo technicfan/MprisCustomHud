@@ -6,7 +6,6 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 
-import io.github.technicfan.mpriscustomhud.mpris.PlayerManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -86,34 +85,34 @@ public class Commands {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (playPauseBinding.consumeClick()) {
-                PlayerManager.getCurrentPlayerInfo().playpause();
+                MprisCustomHud.getPlayerManager().playPause();
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (nextBinding.consumeClick()) {
-                PlayerManager.getCurrentPlayerInfo().next();
+                MprisCustomHud.getPlayerManager().next();
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (prevBinding.consumeClick()) {
-                PlayerManager.getCurrentPlayerInfo().previous();
+                MprisCustomHud.getPlayerManager().previous();
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (refreshBinding.consumeClick()) {
-                PlayerManager.refresh();
+                MprisCustomHud.getPlayerManager().refresh();
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (cycleBinding.consumeClick()) {
-                PlayerManager.cyclePlayers();
+                MprisCustomHud.getPlayerManager().cyclePlayers();
             }
         });
     }
 
     private static int refresh(CommandContext<FabricClientCommandSource> commandContext) {
         CompletableFuture.runAsync(() -> {
-            PlayerManager.refresh();
+            MprisCustomHud.getPlayerManager().refresh();
         });
         return 1;
     }
@@ -121,13 +120,13 @@ public class Commands {
     private static int queryPlayer(CommandContext<FabricClientCommandSource> commandContext) {
         commandContext.getSource()
                 .sendFeedback(Component.translatable("mpriscustomhud.command.current_player",
-                PlayerManager.getCurrentPlayerName()));
+                MprisCustomHud.getPlayerManager().getCurrentPlayerName()));
         return 1;
     }
 
     private static int cyclePlayers(CommandContext<FabricClientCommandSource> commandContext) {
         CompletableFuture.runAsync(() -> {
-            PlayerManager.cyclePlayers();
+            MprisCustomHud.getPlayerManager().cyclePlayers();
         });
         return 1;
     }
@@ -172,27 +171,27 @@ public class Commands {
     }
 
     private static int playPausePlayer(CommandContext<FabricClientCommandSource> commandContext) {
-        PlayerManager.getCurrentPlayerInfo().playpause();
+        MprisCustomHud.getPlayerManager().playPause();
         return 1;
     }
 
     private static int playPlayer(CommandContext<FabricClientCommandSource> commandContext) {
-        PlayerManager.getCurrentPlayerInfo().play();
+        MprisCustomHud.getPlayerManager().play();
         return 1;
     }
 
     private static int pausePlayer(CommandContext<FabricClientCommandSource> commandContext) {
-        PlayerManager.getCurrentPlayerInfo().pause();
+        MprisCustomHud.getPlayerManager().pause();
         return 1;
     }
 
     private static int nextPlayer(CommandContext<FabricClientCommandSource> commandContext) {
-        PlayerManager.getCurrentPlayerInfo().next();
+        MprisCustomHud.getPlayerManager().next();
         return 1;
     }
 
     private static int previousPlayer(CommandContext<FabricClientCommandSource> commandContext) {
-        PlayerManager.getCurrentPlayerInfo().previous();
+        MprisCustomHud.getPlayerManager().previous();
         return 1;
     }
 }

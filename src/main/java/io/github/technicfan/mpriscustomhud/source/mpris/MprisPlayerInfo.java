@@ -1,4 +1,4 @@
-package io.github.technicfan.mpriscustomhud.mpris;
+package io.github.technicfan.mpriscustomhud.source.mpris;
 
 import java.util.List;
 import java.util.Arrays;
@@ -10,8 +10,11 @@ import org.freedesktop.dbus.interfaces.Properties;
 import org.freedesktop.dbus.interfaces.Properties.PropertiesChanged;
 import org.freedesktop.dbus.types.Variant;
 
-public class PlayerInfo {
-    public final static PlayerInfo EMPTY = new PlayerInfo();
+import io.github.technicfan.mpriscustomhud.source.Metadata;
+import io.github.technicfan.mpriscustomhud.source.PlayerInfo;
+
+public class MprisPlayerInfo implements PlayerInfo {
+    public final static MprisPlayerInfo EMPTY = new MprisPlayerInfo();
     private final static long microToMs = 1000L;
     private final long startPosition, startTime;
     private final boolean existing;
@@ -20,8 +23,9 @@ public class PlayerInfo {
     public final String name, busname, repeat;
     public final boolean shuffle, playing;
     public final double rate, volume;
-    public final Metadata metadata;
+    public final MprisMetadata metadata;
 
+    @Override
     public long progress() {
         return Math.min(playing ? currentPosition() : startPosition, metadata.duration);
     }
@@ -46,7 +50,7 @@ public class PlayerInfo {
         if (player != null) player.Previous();
     }
 
-    private PlayerInfo(
+    private MprisPlayerInfo(
         String busname,
         String name,
         String repeat,
@@ -58,7 +62,7 @@ public class PlayerInfo {
         double rate,
         double volume,
         Player player,
-        Metadata metadata
+        MprisMetadata metadata
     ) {
         this.busname = busname;
         this.name = name;
@@ -74,36 +78,36 @@ public class PlayerInfo {
         this.metadata = metadata;
     }
 
-    private PlayerInfo() {
-        this("", "", "", false, false, false, 0, 0, 0, 0, null, new Metadata());
+    private MprisPlayerInfo() {
+        this("", "", "", false, false, false, 0, 0, 0, 0, null, new MprisMetadata());
     }
 
-    private PlayerInfo(String busname, Player player) {
-        this(busname, "", "", false, false, false, 0, 0, 0, 0, player, new Metadata());
+    private MprisPlayerInfo(String busname, Player player) {
+        this(busname, "", "", false, false, false, 0, 0, 0, 0, player, new MprisMetadata());
     }
 
-    protected static PlayerInfo of(String busname, boolean existing) {
+    protected static MprisPlayerInfo of(String busname, boolean existing) {
         Player player;
         try {
-            player = ConnectionManager.getInstance()
+            player = MprisConnectionManager.getInstance()
                     .get(busname, "/org/mpris/MediaPlayer2", Player.class);
         } catch (DBusException e) {
             player = null;
         }
         if (existing) {
-            return new PlayerInfo(busname, player).refresh();
+            return new MprisPlayerInfo(busname, player).refresh();
         } else {
-            return new PlayerInfo(busname, player);
+            return new MprisPlayerInfo(busname, player);
         }
     }
 
-    private PlayerInfo updateData(Map<String, Variant<?>> data,
+    private MprisPlayerInfo updateData(Map<String, Variant<?>> data,
             List<String> removed, boolean init) {
         String name = this.name, loop = this.repeat;
         boolean playing = this.playing, shuffle = this.shuffle, existing = true;
         long startPosition = this.startPosition, startTime = this.startTime;
         double rate = this.rate, volume = this.volume;
-        Metadata metadata = this.metadata;
+        MprisMetadata metadata = this.metadata;
         Player player = this.player;
         if (removed != null) {
             for (String property : removed) {
@@ -122,7 +126,7 @@ public class PlayerInfo {
                         playing = false;
                     }
                     case "Metadata": {
-                        metadata = new Metadata();
+                        metadata = new MprisMetadata();
                     }
                 }
             }
@@ -146,7 +150,7 @@ public class PlayerInfo {
         }
         if (data.containsKey("PlaybackStatus")) {
             if (!init && data.get("PlaybackStatus").getValue().toString().equals("Stopped")) {
-                return new PlayerInfo(busname, player);
+                return new MprisPlayerInfo(busname, player);
             }
             boolean tempPlaying = data.get("PlaybackStatus")
                     .getValue().toString().equals("Playing");
@@ -165,7 +169,7 @@ public class PlayerInfo {
             for (Map.Entry<?, ?> entry : newMetadata.entrySet()) {
                 metaData.put((String) entry.getKey(), ((Variant<?>) entry.getValue()).getValue());
             }
-            metadata = new Metadata(metaData, metadata.album_art);
+            metadata = new MprisMetadata(metaData, metadata.album_art);
         }
         if (init && data.containsKey("Position")) {
             long positionLong = (long) data.get("Position").getValue();
@@ -178,7 +182,7 @@ public class PlayerInfo {
             startPosition = 0;
         }
 
-        return new PlayerInfo(busname, name, loop, shuffle, playing, existing,
+        return new MprisPlayerInfo(busname, name, loop, shuffle, playing, existing,
                 startPosition, startTime, rate, volume, player, metadata);
     }
 
@@ -186,10 +190,10 @@ public class PlayerInfo {
         return startPosition + (long) ((System.currentTimeMillis() - startTime) * rate);
     }
 
-    private PlayerInfo refresh() {
+    private MprisPlayerInfo refresh() {
         try {
-            if (Arrays.asList(ConnectionManager.getInstance().names()).contains(busname)) {
-                Properties properties = ConnectionManager.getInstance()
+            if (Arrays.asList(MprisConnectionManager.getInstance().names()).contains(busname)) {
+                Properties properties = MprisConnectionManager.getInstance()
                         .get(busname, "/org/mpris/MediaPlayer2", Properties.class);
                 Map<String, Variant<?>> data = properties
                         .GetAll("org.mpris.MediaPlayer2.Player");
@@ -198,16 +202,16 @@ public class PlayerInfo {
             }
         } catch (DBusException e) {
         }
-        return new PlayerInfo(busname, player);
+        return new MprisPlayerInfo(busname, player);
     }
 
-    protected PlayerInfo seeked(Player.Seeked signal) {
-        return new PlayerInfo(busname, name, repeat, shuffle, playing, existing,
+    protected MprisPlayerInfo seeked(Player.Seeked signal) {
+        return new MprisPlayerInfo(busname, name, repeat, shuffle, playing, existing,
                 signal.getPosition() / microToMs, System.currentTimeMillis(),
                 rate, volume, player, metadata);
     }
 
-    protected PlayerInfo propertiesChanged(PropertiesChanged signal) {
+    protected MprisPlayerInfo propertiesChanged(PropertiesChanged signal) {
         if (existing) {
             Map<String, Variant<?>> changed = signal.getPropertiesChanged();
             return updateData(changed, signal.getPropertiesRemoved(), false);
@@ -216,12 +220,53 @@ public class PlayerInfo {
         }
     }
 
+    @Override
     public boolean isEmpty() {
         return this == EMPTY;
     }
 
-    protected PlayerInfo update(AlbumArt newAlbumArt) {
-        return new PlayerInfo(busname, name, repeat, shuffle, playing, existing, startPosition,
-                startTime, rate, volume, player, new Metadata(metadata, newAlbumArt));
+    protected MprisPlayerInfo update(MprisAlbumArt newAlbumArt) {
+        return new MprisPlayerInfo(busname, name, repeat, shuffle, playing, existing, startPosition,
+                startTime, rate, volume, player, new MprisMetadata(metadata, newAlbumArt));
+    }
+
+    @Override
+    public String name() {
+        return name;
+    }
+
+    @Override
+    public String id() {
+        return busname;
+    }
+
+    @Override
+    public String repeat() {
+        return repeat;
+    }
+
+    @Override
+    public boolean shuffle() {
+        return shuffle;
+    }
+
+    @Override
+    public boolean playing() {
+        return playing;
+    }
+
+    @Override
+    public double rate() {
+        return rate;
+    }
+
+    @Override
+    public double volume() {
+        return volume;
+    }
+
+    @Override
+    public Metadata metadata() {
+        return metadata;
     }
 }

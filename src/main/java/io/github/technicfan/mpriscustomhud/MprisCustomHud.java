@@ -2,13 +2,14 @@ package io.github.technicfan.mpriscustomhud;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.resources.ResourceLocation;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.net.ConnectException;
 
-import org.freedesktop.dbus.exceptions.DBusException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,9 +17,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 import io.github.technicfan.mpriscustomhud.config.Config;
+import io.github.technicfan.mpriscustomhud.source.PlayerManager;
+import io.github.technicfan.mpriscustomhud.source.mpris.MprisPlayerManager;
 import io.github.technicfan.mpriscustomhud.mod_support.ModSupport;
-import io.github.technicfan.mpriscustomhud.mpris.ConnectionManager;
-import io.github.technicfan.mpriscustomhud.mpris.PlayerManager;
 
 public class MprisCustomHud implements ClientModInitializer {
     public static final String MOD_ID = "mpriscustomhud";
@@ -26,6 +27,7 @@ public class MprisCustomHud implements ClientModInitializer {
 
     private static final File CONFIG_FILE = FabricLoader.getInstance()
             .getConfigDir().resolve(MOD_ID + ".json").toFile();
+    private static PlayerManager playerManager;
     private static Config CONFIG = new Config();
 
     private static final String busPrefix = "org.mpris.MediaPlayer2.";
@@ -33,10 +35,10 @@ public class MprisCustomHud implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         loadConfig();
+        playerManager = new MprisPlayerManager();
         try {
-            ConnectionManager.getInstance().connect();
-            PlayerManager.init(CONFIG);
-        } catch (DBusException e) {
+            playerManager.setup(CONFIG);
+        } catch (ConnectException e) {
             error("Could set up DBus connection", e);
             return;
         }
@@ -65,7 +67,7 @@ public class MprisCustomHud implements ClientModInitializer {
         }
         if (!CONFIG.preferred.equals(busPrefix + preferred)) {
             CONFIG = CONFIG.setPreferred(busPrefix + preferred);
-            PlayerManager.setPreferred(preferred);
+            playerManager.setPreferred(preferred);
             saveConfig();
         }
     }
@@ -73,7 +75,7 @@ public class MprisCustomHud implements ClientModInitializer {
     protected static void setOnlyPreferred(boolean onlyPreferred) {
         if (CONFIG.onlyPreferred != onlyPreferred) {
             CONFIG = CONFIG.setOnlyPreferred(onlyPreferred);
-            PlayerManager.setOnlyPreferred(onlyPreferred);
+            playerManager.setOnlyPreferred(onlyPreferred);
             saveConfig();
         }
     }
@@ -84,6 +86,14 @@ public class MprisCustomHud implements ClientModInitializer {
 
     protected static boolean getOnlyPreferred() {
         return CONFIG.onlyPreferred;
+    }
+
+    public static PlayerManager getPlayerManager() {
+        return playerManager;
+    }
+
+    public static ResourceLocation getId(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
     private static void loadConfig() {

@@ -31,8 +31,8 @@ import io.github.ngspace.hudder.data_management.api.VariableTypes;
 //?}
 //?}
 
-import io.github.technicfan.mpriscustomhud.mpris.PlayerManager;
-import io.github.technicfan.mpriscustomhud.mpris.AlbumArt;
+import io.github.technicfan.mpriscustomhud.MprisCustomHud;
+import io.github.technicfan.mpriscustomhud.source.AlbumArt;
 //?}
 
 public class HudderSupport {
@@ -82,25 +82,25 @@ public class HudderSupport {
     public static String register() {
         //? if >=1.21.1 {
         registerVariable(k -> true, 1, "has_mpris");
-        registerVariable(k -> PlayerManager.getCurrentPlayerInfo().isEmpty()
-                ? null : PlayerManager.getCurrentPlayerInfo(), 3, "mpris_player");
-        registerVariable(k -> PlayerManager.getPlayers(), 3, "mpris_players");
+        registerVariable(k -> MprisCustomHud.getPlayerManager().getCurrentPlayerInfo().isEmpty()
+                ? null : MprisCustomHud.getPlayerManager().getCurrentPlayerInfo(), 3, "mpris_player");
+        registerVariable(k -> MprisCustomHud.getPlayerManager().getPlayers(), 3, "mpris_players");
 
         ModSupport.strings.forEach((v, f) -> {
             registerVariable(k -> ModSupport.nullIfEmpty(f)
-                    .apply(PlayerManager.getCurrentPlayerInfo()), 0, "mpris_" + v);
+                    .apply(MprisCustomHud.getPlayerManager().getCurrentPlayerInfo()), 0, "mpris_" + v);
         });
 
         ModSupport.bools.forEach((v, f) -> {
-            registerVariable(k -> f.apply(PlayerManager.getCurrentPlayerInfo()), 1, "mpris_" + v);
+            registerVariable(k -> f.apply(MprisCustomHud.getPlayerManager().getCurrentPlayerInfo()), 1, "mpris_" + v);
         });
 
         ModSupport.numbers.forEach((v, f) -> {
-            registerVariable(k -> f.apply(PlayerManager.getCurrentPlayerInfo()), 2, "mpris_" + v);
+            registerVariable(k -> f.apply(MprisCustomHud.getPlayerManager().getCurrentPlayerInfo()), 2, "mpris_" + v);
         });
 
         ModSupport.times.forEach((v, f) -> {
-            registerVariable(k -> f.apply(PlayerManager.getCurrentPlayerInfo()), 2, "mpris_" + v);
+            registerVariable(k -> f.apply(MprisCustomHud.getPlayerManager().getCurrentPlayerInfo()), 2, "mpris_" + v);
         });
 
         ModSupport.lists.forEach((v, f) -> {
@@ -117,7 +117,7 @@ public class HudderSupport {
             if (id instanceof AlbumArt art) {
                 albumArt = art;
             } else if (id instanceof String name) {
-                albumArt = PlayerManager.getPlayerInfoOrEmpty(name).metadata.album_art;
+                albumArt = MprisCustomHud.getPlayerManager().getPlayerInfoOrEmpty(name).metadata().album_art();
             } else {
                 //? if <26.2 {
                 throw new IllegalArgumentException(
@@ -136,7 +136,7 @@ public class HudderSupport {
             .registerFunction((ui, c, args) -> { 
             //?} else
             /*.registerPositionedFunction((ui, c, pos, conf, args) -> {*/
-            return PlayerManager.getPlayerInfo(args[0].asString());
+            return MprisCustomHud.getPlayerManager().getPlayerInfo(args[0].asString());
         }, "mpris_player");
 
         return "Registered Hudder variables and functions";
@@ -157,19 +157,19 @@ public class HudderSupport {
             this.x = x;
             this.y = y;
             if (width == 0 && height == 0) {
-                this.height = albumArt.getHeight();
-                this.width = albumArt.getWidth();
+                this.height = albumArt.height();
+                this.width = albumArt.width();
             } else if (width == 0) {
                 this.height = height;
-                this.width = (int) (height * albumArt.getWidth() / albumArt.getHeight());
+                this.width = (int) (height * albumArt.width() / albumArt.height());
             } else if (height == 0) {
                 this.width = width;
-                this.height = (int) (width * albumArt.getHeight() / albumArt.getWidth());
+                this.height = (int) (width * albumArt.height() / albumArt.width());
             } else {
                 this.height = height;
                 this.width = width;
             }
-            this.id = albumArt.getId();
+            this.id = albumArt.id();
         }
 
         @Override

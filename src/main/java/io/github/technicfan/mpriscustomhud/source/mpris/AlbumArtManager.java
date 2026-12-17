@@ -1,4 +1,4 @@
-package io.github.technicfan.mpriscustomhud.mpris;
+package io.github.technicfan.mpriscustomhud.source.mpris;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -13,6 +13,7 @@ import javax.imageio.ImageIO;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
+import io.github.technicfan.mpriscustomhud.MprisCustomHud;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -47,9 +48,8 @@ public class AlbumArtManager {
         });
     }
 
-    protected PlayerInfo loadAlbumArt(PlayerInfo player) {
-        ResourceLocation id = ResourceLocation
-                .fromNamespaceAndPath("MOD_ID", player.busname.substring(23));
+    protected MprisPlayerInfo loadAlbumArt(MprisPlayerInfo player) {
+        ResourceLocation id = MprisCustomHud.getId(player.busname.substring(23));
         if (!player.metadata.art_url.isEmpty()) {
             try {
                 BufferedImage data = ImageIO.read(URI.create(player.metadata.art_url).toURL());
@@ -73,18 +73,18 @@ public class AlbumArtManager {
                         //?}
                     });
                     toRemove.remove(id);
-                    return player.update(new AlbumArt(id,
+                    return player.update(new MprisAlbumArt(id,
                             dominantColor(image), image.getWidth(), image.getHeight()));
                 }
             } catch (IOException e) {}
         }
         toRemove.add(id);
-        return player.update(AlbumArt.EMPTY);
+        return player.update(MprisAlbumArt.EMPTY);
     }
 
-    protected void remove(AlbumArt albumArt) {
+    protected void remove(MprisAlbumArt albumArt) {
         if (albumArt.exists()) {
-            toRemove.add(albumArt.getId());
+            toRemove.add(albumArt.id());
         }
     }
 

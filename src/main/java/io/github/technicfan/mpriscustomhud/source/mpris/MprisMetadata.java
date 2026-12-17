@@ -1,4 +1,4 @@
-package io.github.technicfan.mpriscustomhud.mpris;
+package io.github.technicfan.mpriscustomhud.source.mpris;
 
 import java.math.BigInteger;
 import java.util.List;
@@ -7,7 +7,10 @@ import java.util.Map;
 import org.freedesktop.dbus.DBusPath;
 import org.freedesktop.dbus.types.UInt64;
 
-public class Metadata {
+import io.github.technicfan.mpriscustomhud.source.AlbumArt;
+import io.github.technicfan.mpriscustomhud.source.Metadata;
+
+public class MprisMetadata implements Metadata {
     public final String track, trackid, album, artist, lyrics,
             created_at, first_played, last_played, art_url, url;
     public final List<String> artists, album_artists,
@@ -15,15 +18,15 @@ public class Metadata {
     public final int bpm, disc, number, times_played;
     public final float auto_rating, user_rating;
     public final long duration;
-    public final AlbumArt album_art;
+    public final MprisAlbumArt album_art;
     private final long creationTime;
     private final static long microToMs = 1000L;
 
-    Metadata() {
-        this(Map.of(), AlbumArt.EMPTY);
+    MprisMetadata() {
+        this(Map.of(), MprisAlbumArt.EMPTY);
     }
 
-    Metadata(Metadata metadata, AlbumArt albumArt) {
+    MprisMetadata(MprisMetadata metadata, MprisAlbumArt albumArt) {
         this.trackid = metadata.trackid;
         this.duration = metadata.duration;
         this.art_url = metadata.art_url;
@@ -51,7 +54,7 @@ public class Metadata {
         this.album_art = albumArt;
     }
 
-    Metadata(Map<String, ?> metadata, AlbumArt oldAlbumArt) {
+    MprisMetadata(Map<String, ?> metadata, MprisAlbumArt oldAlbumArt) {
         this.trackid = getString(metadata.get("mpris:trackid"));
         Object length = metadata.get("mpris:length");
         if (length != null) {
@@ -124,7 +127,128 @@ public class Metadata {
         }
     }
 
+    @Override
+    public String track() {
+        return track;
+    }
+
+    @Override
+    public String trackid() {
+        return trackid;
+    }
+
+    @Override
+    public String album() {
+        return album;
+    }
+
+    @Override
+    public String artist() {
+        return artist;
+    }
+
+    @Override
+    public String lyrics() {
+        return lyrics;
+    }
+
+    @Override
+    public String created_at() {
+        return created_at;
+    }
+
+    @Override
+    public String first_played() {
+        return first_played;
+    }
+
+    @Override
+    public String last_played() {
+        return last_played;
+    }
+
+    @Override
+    public String art_url() {
+        return art_url;
+    }
+
+    @Override
+    public String url() {
+        return url;
+    }
+
+    @Override
+    public List<String> artists() {
+        return artists;
+    }
+
+    @Override
+    public List<String> album_artists() {
+        return album_artists;
+    }
+
+    @Override
+    public List<String> comments() {
+        return comments;
+    }
+
+    @Override
+    public List<String> composers() {
+        return composers;
+    }
+
+    @Override
+    public List<String> genres() {
+        return genres;
+    }
+
+    @Override
+    public List<String> lyricists() {
+        return lyricists;
+    }
+
+    @Override
+    public int bpm() {
+        return bpm;
+    }
+
+    @Override
+    public int disc() {
+        return disc;
+    }
+
+    @Override
+    public int number() {
+        return number;
+    }
+
+    @Override
+    public int times_played() {
+        return times_played;
+    }
+
+    @Override
+    public float auto_rating() {
+        return auto_rating;
+    }
+
+    @Override
+    public float user_rating() {
+        return user_rating;
+    }
+
+    @Override
+    public long duration() {
+        return duration;
+    }
+
+    @Override
     public long data_age() {
         return System.currentTimeMillis() - creationTime;
+    }
+
+    @Override
+    public AlbumArt album_art() {
+        return album_art;
     }
 }

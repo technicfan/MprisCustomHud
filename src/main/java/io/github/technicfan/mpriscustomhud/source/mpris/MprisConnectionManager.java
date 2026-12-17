@@ -1,4 +1,4 @@
-package io.github.technicfan.mpriscustomhud.mpris;
+package io.github.technicfan.mpriscustomhud.source.mpris;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,14 +13,14 @@ import org.freedesktop.dbus.messages.DBusSignal;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 
-public class ConnectionManager {
+public class MprisConnectionManager {
     private DBus dbus;
     private DBusConnection conn;
     private final List<AutoCloseable> sigHandlers = new ArrayList<>();
 
-    private static ConnectionManager instance = null;
+    private static MprisConnectionManager instance = null;
 
-    private ConnectionManager() {
+    private MprisConnectionManager() {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             try {
                 close();
@@ -28,9 +28,9 @@ public class ConnectionManager {
         });
     }
 
-    public static ConnectionManager getInstance() {
+    public static MprisConnectionManager getInstance() {
         if (instance == null) {
-            instance = new ConnectionManager();
+            instance = new MprisConnectionManager();
         }
         return instance;
     }

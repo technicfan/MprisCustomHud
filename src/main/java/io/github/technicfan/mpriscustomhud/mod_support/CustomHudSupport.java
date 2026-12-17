@@ -19,11 +19,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 //?}
 import net.minecraft.resources.ResourceLocation;
-
-import io.github.technicfan.mpriscustomhud.mpris.AlbumArt;
+import io.github.technicfan.mpriscustomhud.MprisCustomHud;
+import io.github.technicfan.mpriscustomhud.source.AlbumArt;
 //?}
-import io.github.technicfan.mpriscustomhud.mpris.PlayerManager;
-import io.github.technicfan.mpriscustomhud.mpris.PlayerInfo;
+import io.github.technicfan.mpriscustomhud.source.PlayerInfo;
 
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class CustomHudSupport {
@@ -63,7 +62,7 @@ public class CustomHudSupport {
 
     public static String register() {
         //? if <=1.21.11 {
-        CustomHudRegistry.registerList("mpris_players", "p", PlayerManager::getPlayers,
+        CustomHudRegistry.registerList("mpris_players", "p", MprisCustomHud.getPlayerManager()::getPlayers,
                 (pid, sup, name, flags, context) -> getPlayerAttribute(pid, sup, name, flags));
         CustomHudRegistry.registerParser("mpris_player", (v, c) -> {
             String[] parts = v.split(" ")[0].split(":");
@@ -71,12 +70,12 @@ public class CustomHudSupport {
                 parts[0] = parts[0].substring(6);
                 Flags f = Flags.parse(c.profile().name, c.line(), v.split(" "));
                 if (parts.length <= 2 || !parts[0].equals("player")) {
-                    return getPlayerAttribute(null, PlayerManager::getCurrentPlayerInfo,
+                    return getPlayerAttribute(null, MprisCustomHud.getPlayerManager()::getCurrentPlayerInfo,
                             parts.length == 2 ? parts[1] : parts[0].equals("player")
                             ? null : parts[0], f);
                 } else {
                     return getPlayerAttribute(null,
-                            () -> PlayerManager.getPlayerInfoOrEmpty(parts[1]), parts[2], f);
+                            () -> MprisCustomHud.getPlayerManager().getPlayerInfoOrEmpty(parts[1]), parts[2], f);
                 }
             } else {
                 return null;
@@ -111,14 +110,14 @@ public class CustomHudSupport {
         @Override
         public void render(GuiGraphics context, RenderPiece piece) {
             AlbumArt albumArt = piece.value != null
-                    ? ((PlayerInfo) piece.value).metadata.album_art : sup.get() != null
-                    ? sup.get().metadata.album_art : null;
+                    ? ((PlayerInfo) piece.value).metadata().album_art() : sup.get() != null
+                    ? sup.get().metadata().album_art() : null;
             if (albumArt == null) {
                 return;
             }
-            ResourceLocation id = albumArt.getId();
+            ResourceLocation id = albumArt.id();
             int height = formatted
-                    ? (int) (drawWidth * albumArt.getHeight() / albumArt.getWidth()) : drawWidth;
+                    ? (int) (drawWidth * albumArt.height() / albumArt.width()) : drawWidth;
             float y = piece.y;
             if (!referenceCorner)
                 y -= (drawWidth-9)/2;
