@@ -100,14 +100,14 @@ public class MprisPlayerManager implements PlayerManager {
 
     @Override
     public String getCurrentPlayerName() {
-        return currentPlayerInfo.isEmpty() ? "None" : currentPlayerInfo.name;
+        return currentPlayerInfo.isEmpty() ? "None" : currentPlayerInfo.name();
     }
 
     private Player getPlayer() {
         if (!currentPlayerInfo.isEmpty()) {
             try {
                 return MprisConnectionManager.getInstance()
-                            .get(currentPlayerInfo.busname, "/org/mpris/MediaPlayer2", Player.class);
+                            .get(currentPlayerInfo.id(), "/org/mpris/MediaPlayer2", Player.class);
             } catch (DBusException e) {
             }
         }
@@ -178,7 +178,7 @@ public class MprisPlayerManager implements PlayerManager {
     public void setOnlyPreferred(boolean onlyPreferred) {
         if (CONFIG.onlyPreferred != onlyPreferred) {
             CONFIG = CONFIG.setOnlyPreferred(onlyPreferred);
-            if (!CONFIG.preferred.equals(currentPlayerInfo.busname)) {
+            if (!CONFIG.preferred.equals(currentPlayerInfo.id())) {
                 if (players.containsKey(CONFIG.preferred)) {
                     currentPlayerInfo = players.get(CONFIG.preferred);
                 } else {
@@ -203,7 +203,7 @@ public class MprisPlayerManager implements PlayerManager {
     public void cyclePlayers() {
         if (players.mappingCount() > 0 && !CONFIG.onlyPreferred) {
             List<String> keys = new ArrayList<>(players.keySet());
-            int index = keys.indexOf(currentPlayerInfo.busname);
+            int index = keys.indexOf(currentPlayerInfo.id());
             currentPlayerInfo = players.get(keys.get(index + 1 == keys.size() ? 0 : index + 1));
         } else {
             currentPlayerInfo = MprisPlayerInfo.EMPTY;
@@ -215,8 +215,8 @@ public class MprisPlayerManager implements PlayerManager {
         public void handle(DBus.NameOwnerChanged signal) {
             if (signal.newOwner.isEmpty() && !signal.oldOwner.isEmpty()
                     && players.containsKey(signal.name)) {
-                AlbumArtManager.getInstance().remove(players.remove(signal.name).metadata.album_art);
-                if (signal.name.equals(currentPlayerInfo.busname)) {
+                AlbumArtManager.getInstance().remove(players.remove(signal.name).metadata().album_art());
+                if (signal.name.equals(currentPlayerInfo.id())) {
                     if (!CONFIG.onlyPreferred) {
                         if (players.containsKey(CONFIG.preferred)) {
                             currentPlayerInfo = players.get(CONFIG.preferred);
@@ -249,7 +249,7 @@ public class MprisPlayerManager implements PlayerManager {
                     if (MprisConnectionManager.getInstance().owner(busName).equals(signal.getSource())) {
                         MprisPlayerInfo player = players.get(busName).seeked(signal);
                         players.put(busName, player);
-                        if (busName.equals(currentPlayerInfo.busname)) {
+                        if (busName.equals(currentPlayerInfo.id())) {
                             currentPlayerInfo = player;
                         }
                         break;
@@ -268,15 +268,15 @@ public class MprisPlayerManager implements PlayerManager {
                 try {
                     if (MprisConnectionManager.getInstance().owner(busName).equals(signal.getSource())) {
                         MprisPlayerInfo player = players.get(busName);
-                        String art_url = player.metadata.art_url;
-                        String trackid = player.metadata.trackid;
+                        String art_url = player.metadata().art_url();
+                        String trackid = player.metadata().trackid();
                         player = player.propertiesChanged(signal);
                         players.put(busName, player);
-                        if (busName.equals(currentPlayerInfo.busname)) {
+                        if (busName.equals(currentPlayerInfo.id())) {
                             currentPlayerInfo = player;
                         }
-                        if (!player.metadata.trackid.equals(trackid)
-                                || !player.metadata.art_url.equals(art_url)) {
+                        if (!player.metadata().trackid().equals(trackid)
+                                || !player.metadata().art_url().equals(art_url)) {
                             player = AlbumArtManager.getInstance().loadAlbumArt(player);
                             if (players.containsKey(busName)) {
                                 if (players.put(busName, player) == currentPlayerInfo) {

@@ -20,34 +20,14 @@ public class MprisPlayerInfo implements PlayerInfo {
     private final boolean existing;
     private final Player player;
 
-    public final String name, busname, repeat;
-    public final boolean shuffle, playing;
-    public final double rate, volume;
-    public final MprisMetadata metadata;
+    private final String name, busname, repeat;
+    private final boolean shuffle, playing;
+    private final double rate, volume;
+    private final MprisMetadata metadata;
 
     @Override
     public long progress() {
         return Math.min(playing ? currentPosition() : startPosition, metadata.duration);
-    }
-
-    public void play() {
-        if (player != null) player.Play();
-    }
-
-    public void pause() {
-        if (player != null) player.Pause();
-    }
-
-    public void playpause() {
-        if (player != null) player.PlayPause();
-    }
-
-    public void next() {
-        if (player != null) player.Next();
-    }
-
-    public void previous() {
-        if (player != null) player.Previous();
     }
 
     private MprisPlayerInfo(

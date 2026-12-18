@@ -14,6 +14,7 @@ import javax.imageio.ImageIO;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import io.github.technicfan.mpriscustomhud.MprisCustomHud;
+import io.github.technicfan.mpriscustomhud.source.AlbumArt;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -49,10 +50,10 @@ public class AlbumArtManager {
     }
 
     protected MprisPlayerInfo loadAlbumArt(MprisPlayerInfo player) {
-        ResourceLocation id = MprisCustomHud.getId(player.busname.substring(23));
-        if (!player.metadata.art_url.isEmpty()) {
+        ResourceLocation id = MprisCustomHud.getId(player.id().substring(23));
+        if (!player.metadata().art_url().isEmpty()) {
             try {
-                BufferedImage data = ImageIO.read(URI.create(player.metadata.art_url).toURL());
+                BufferedImage data = ImageIO.read(URI.create(player.metadata().art_url()).toURL());
                 if (data != null) {
                     ByteArrayOutputStream output = new ByteArrayOutputStream();
                     ImageIO.write(data, "PNG", output);
@@ -82,7 +83,7 @@ public class AlbumArtManager {
         return player.update(MprisAlbumArt.EMPTY);
     }
 
-    protected void remove(MprisAlbumArt albumArt) {
+    protected void remove(AlbumArt albumArt) {
         if (albumArt.exists()) {
             toRemove.add(albumArt.id());
         }
