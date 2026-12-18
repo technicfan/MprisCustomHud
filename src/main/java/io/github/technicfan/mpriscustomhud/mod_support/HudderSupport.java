@@ -86,24 +86,24 @@ public class HudderSupport {
                 ? null : MprisCustomHud.getPlayerManager().getCurrentPlayerInfo(), 3, "mpris_player");
         registerVariable(k -> MprisCustomHud.getPlayerManager().getPlayers(), 3, "mpris_players");
 
-        ModSupport.strings.forEach((v, f) -> {
+        ModSupport.STRINGS.forEach((v, f) -> {
             registerVariable(k -> ModSupport.nullIfEmpty(f)
                     .apply(MprisCustomHud.getPlayerManager().getCurrentPlayerInfo()), 0, "mpris_" + v);
         });
 
-        ModSupport.bools.forEach((v, f) -> {
+        ModSupport.BOOLEANS.forEach((v, f) -> {
             registerVariable(k -> f.apply(MprisCustomHud.getPlayerManager().getCurrentPlayerInfo()), 1, "mpris_" + v);
         });
 
-        ModSupport.numbers.forEach((v, f) -> {
+        ModSupport.NUMBERS.forEach((v, f) -> {
             registerVariable(k -> f.apply(MprisCustomHud.getPlayerManager().getCurrentPlayerInfo()), 2, "mpris_" + v);
         });
 
-        ModSupport.times.forEach((v, f) -> {
+        ModSupport.TIMES.forEach((v, f) -> {
             registerVariable(k -> f.apply(MprisCustomHud.getPlayerManager().getCurrentPlayerInfo()), 2, "mpris_" + v);
         });
 
-        ModSupport.lists.forEach((v, f) -> {
+        ModSupport.LISTS.forEach((v, f) -> {
             registerVariable(k -> f.get(), 3, v);
         });
 

@@ -45,15 +45,15 @@ public class CustomHudSupport {
             Supplier<PlayerInfo> sup, String name, Flags flags) {
         if (name != null) {
             if (name.equals("album_art")) return new AlbumArtElement(pid, sup, flags);
-            if (ModSupport.times.containsKey(name)) {
-                return format(sup, ModSupport.times.get(name), flags);
-            } else if (ModSupport.bools.containsKey(name)) {
-                return Flags.wrap(new Bool(sup, ModSupport.bools.get(name)), flags);
-            } else if (ModSupport.numbers.containsKey(name)) {
-                return new Num(sup, ModSupport.numbers.get(name), flags);
-            } else if (ModSupport.strings.containsKey(name)) {
+            if (ModSupport.TIMES.containsKey(name)) {
+                return format(sup, ModSupport.TIMES.get(name), flags);
+            } else if (ModSupport.BOOLEANS.containsKey(name)) {
+                return Flags.wrap(new Bool(sup, ModSupport.BOOLEANS.get(name)), flags);
+            } else if (ModSupport.NUMBERS.containsKey(name)) {
+                return new Num(sup, ModSupport.NUMBERS.get(name), flags);
+            } else if (ModSupport.STRINGS.containsKey(name)) {
                 return Flags.wrap(new Str(sup,
-                        ModSupport.nullIfEmpty(ModSupport.strings.get(name))), flags);
+                        ModSupport.nullIfEmpty(ModSupport.STRINGS.get(name))), flags);
             }
         }
         return null;
@@ -82,7 +82,7 @@ public class CustomHudSupport {
             }
         });
 
-        ModSupport.lists.forEach((v, f) -> {
+        ModSupport.LISTS.forEach((v, f) -> {
             CustomHudRegistry.registerList(v, v.substring(7, 10), () -> f.get(),
                     (pid, sup, name, flags, context) -> Flags.wrap(new Str(sup, s -> s), flags));
         });
