@@ -12,7 +12,7 @@ import io.github.technicfan.mpriscustomhud.source.PlayerInfo;
 
 public class ModSupport {
     public static final Map<String, Function<PlayerInfo, String>> STRINGS = Map.ofEntries(
-        Map.entry("busname", p -> p.id()),
+        Map.entry("id", p -> p.id()),
         Map.entry("name", p -> p.name()),
         Map.entry("track", p -> p.metadata().track()),
         Map.entry("trackid", p -> p.metadata().trackid()),

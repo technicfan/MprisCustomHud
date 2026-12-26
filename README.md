@@ -22,7 +22,7 @@ It is heavily inspired by [Hudify](https://modrinth.com/mod/hudify), so thank yo
 
 | Name                  |      Type      | Description                                                                                                 |
 | :-------------------- | :------------: | :---------------------------------------------------------------------------------------------------------- |
-| `mpris_busname`       |     String     | busname                                                                                                     |
+| `mpris_id`            |     String     | the player id (busname)                                                                                     |
 | `mpris_track`         |     String     | track name                                                                                                  |
 | `mpris_trackid`       |     String     | the unique mpris track id (mostly for debugging)                                                            |
 | `mpris_album`         |     String     | name of the album the track is from                                                                         |
@@ -94,51 +94,51 @@ See [https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata](https:
 
 #### Objects
 
-**PlayerInfo**:
+[**PlayerInfo**](src/io/github/technicfan/mpriscustomhud/source/PlayerInfo.java):
 
-- `String busname` - the busname
-- `String name` - player name
-- `String repeat` - repeat status - see `mpris_repeat`
-- `boolean shuffle` - shuffle status
-- `boolean playing` - wether music is playing
-- `double rate` - the rate the music is playing at
-- `double volume` - the volume the music is playing at (usually between 0 and 1)
-- `Metadata metadata` - metadata
+- `String id()` - the busname
+- `String name()` - player name
+- `String repeat()` - repeat status - see `mpris_repeat`
+- `boolean shuffle()` - shuffle status
+- `boolean playing()` - wether music is playing
+- `double rate()` - the rate the music is playing at
+- `double volume()` - the volume the music is playing at (usually between 0 and 1)
+- `Metadata metadata()` - metadata
 - `long progress()` - returns the current progress (in ms)
 
-**Metadata**:
+[**Metadata**](src/io/github/technicfan/mpriscustomhud/source/Metadata.java):
 
-- `String track` - current track - `xesam:title`
-- `String trackid` - current track id - `mpris:trackid`
-- `String album` - current album - `xesam:album`
-- `String artist` - first artist
-- `String art_url` - `mpris:artUrl`
-- `String lyrics` - `xesam:asText`
-- `String created_at` - `xesam:contentCreated`
-- `String first_played` - `xesam:firstUsed`
-- `String last_played` - `xesam:lastUsed`
-- `String url` - `xesam:url`
-- `List<String> artists` - all artists - `xesam:artist`
-- `List<String> album_artists` - `xesam:albumArtist`
-- `List<String> comments` - `xesam:comment`
-- `List<String> composers` - `xesam:composer`
-- `List<String> genres` - `xesam:genre`
-- `List<String> lyricists` - `xesam:lyricist`
-- `int bpm` - `xesam:audioBPM`
-- `int disc` - `xesam:discNumber`
-- `int number` - `xesam:trackNumber`
-- `int times_played` - `xesam:useCount`
-- `float auto_rating` - `xesam:autoRating`
-- `float user_rating` - `xesam:userRating`
-- `long duration` - duration of current track (in ms)
-- `AlbumArt album_art` - information on the album art
+- `String track()` - current track - `xesam:title`
+- `String trackid()` - current track id - `mpris:trackid`
+- `String album()` - current album - `xesam:album`
+- `String artist()` - first artist
+- `String art_url()` - `mpris:artUrl`
+- `String lyrics()` - `xesam:asText`
+- `String created_at()` - `xesam:contentCreated`
+- `String first_played()` - `xesam:firstUsed`
+- `String last_played()` - `xesam:lastUsed`
+- `String url()` - `xesam:url`
+- `List<String> artists()` - all artists - `xesam:artist`
+- `List<String> album_artists()` - `xesam:albumArtist`
+- `List<String> comments()` - `xesam:comment`
+- `List<String> composers()` - `xesam:composer`
+- `List<String> genres()` - `xesam:genre`
+- `List<String> lyricists()` - `xesam:lyricist`
+- `int bpm()` - `xesam:audioBPM`
+- `int disc()` - `xesam:discNumber`
+- `int number()` - `xesam:trackNumber`
+- `int times_played()` - `xesam:useCount`
+- `float auto_rating()` - `xesam:autoRating`
+- `float user_rating()` - `xesam:userRating`
+- `long duration()` - duration of current track (in ms)
+- `AlbumArt album_art()` - information on the album art
 - `long data_age()` - returns the age of the object (in ms)
 
-**AlbumArt**:
+[**AlbumArt**](src/io/github/technicfan/mpriscustomhud/source/AlbumArt.java):
 
-- `int width` - width in pixels
-- `int height` - height in pixels
-- `int color` - the rgb value of the dominant color of the album art
+- `int width()` - width in pixels
+- `int height()` - height in pixels
+- `int color()` - the rgb value of the dominant color of the album art
 - `boolean exists()` - wether the object for the real image or the fallback one
 
 ### Controls
