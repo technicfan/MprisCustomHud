@@ -94,7 +94,7 @@ See [https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata](https:
 
 #### Objects
 
-[**PlayerInfo**](src/io/github/technicfan/mpriscustomhud/source/PlayerInfo.java):
+[**PlayerInfo**](src/main/java/io/github/technicfan/mpriscustomhud/source/PlayerInfo.java):
 
 - `String id()` - the busname
 - `String name()` - player name
@@ -106,7 +106,7 @@ See [https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata](https:
 - `Metadata metadata()` - metadata
 - `long progress()` - returns the current progress (in ms)
 
-[**Metadata**](src/io/github/technicfan/mpriscustomhud/source/Metadata.java):
+[**Metadata**](src/main/java/io/github/technicfan/mpriscustomhud/source/Metadata.java):
 
 - `String track()` - current track - `xesam:title`
 - `String trackid()` - current track id - `mpris:trackid`
@@ -134,7 +134,7 @@ See [https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata](https:
 - `AlbumArt album_art()` - information on the album art
 - `long data_age()` - returns the age of the object (in ms)
 
-[**AlbumArt**](src/io/github/technicfan/mpriscustomhud/source/AlbumArt.java):
+[**AlbumArt**](src/main/java/io/github/technicfan/mpriscustomhud/source/AlbumArt.java):
 
 - `int width()` - width in pixels
 - `int height()` - height in pixels
