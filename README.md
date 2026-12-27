@@ -60,6 +60,8 @@ It is heavily inspired by [Hudify](https://modrinth.com/mod/hudify), so thank yo
 | `mpris_genres`        | List of String | `xesam:genre` for the current player                                                                        |
 | `mpris_lyricists`     | List of String | `xesam:lyricist` for the current player                                                                     |
 
+See [https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata](https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata) for details on the `xesam:<name>` and `mpris:<name>` variables.
+
 ### CustomHud specific things
 
 - From what I can tell, it is not easily possible to have a list as a field/attribte so here are only the lists for the current player
@@ -72,8 +74,6 @@ It is heavily inspired by [Hudify](https://modrinth.com/mod/hudify), so thank yo
 | `mpris_player`    | `{mpris_player:<field>}` or `{mpris_player:<player>:<field>}` | exposes the fields of a PlayerInfo Object; player can be the full busname or only the last part |
 | `mpris_players`   |                List of PlayerInfo like Objects                | just a list of currently active PlayerInfo Objects (same `<fields>` as above)                   |
 | `mpris_album_art` |                             Icon                              | draws the album art image of the current player to the screen                                   |
-
-See [https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata](https://www.freedesktop.org/wiki/Specifications/mpris-spec/metadata) for details on the `xesam:<name>` and `mpris:<name>` variables.
 
 ### Hudder specific things
 
